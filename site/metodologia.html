@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Como ler estes dados — Emendômetro</title>
+<meta name="description" content="Como o Emendômetro coleta, limpa e organiza os dados das emendas parlamentares do Portal da Transparência.">
+<link rel="canonical" href="https://emendometro.pages.dev/metodologia.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Metodologia — Emendômetro">
+<meta property="og:description" content="Como o Emendômetro coleta, limpa e organiza os dados das emendas parlamentares do Portal da Transparência.">
+<meta property="og:url" content="https://emendometro.pages.dev/metodologia.html">
+<meta property="og:locale" content="pt_BR">
+<link rel="stylesheet" href="css/style.css?v=34">
+<script>try{var t=localStorage.getItem('tema');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+</head>
+<body>
+
+<header class="topo">
+  <div class="wrap">
+    <button type="button" id="tema-toggle" class="tema-toggle" aria-label="Alternar tema claro/escuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 13.5A8.2 8.2 0 1 1 10.5 3.5a6.4 6.4 0 0 0 10 10z"/></svg></button>
+    <h1><a href="index.html" class="titulo-home">Emendômetro</a></h1>
+    <p class="subtitulo">Como estes dados são feitos.</p>
+  </div>
+</header>
+
+<nav class="voltar-barra">
+  <div class="wrap">
+    <a href="index.html" class="voltar"><span aria-hidden="true">←</span> Voltar à busca</a>
+  </div>
+</nav>
+
+<main class="metodologia-pagina">
+  <div class="wrap">
+
+    <h2>O que é o Emendômetro</h2>
+    <p>
+      Emendas parlamentares são a fatia do Orçamento da União que deputados e
+      senadores direcionam para destinos escolhidos por eles — uma obra, um
+      hospital, um fundo municipal, um convênio. O Emendômetro reúne, num só
+      lugar, <strong id="m-total">—</strong> em empenhos vinculados a emendas
+      entre <span id="m-periodo">—</span>, e deixa você seguir o caminho do
+      dinheiro: de qual parlamentar saiu, para onde foi e quem executou.
+    </p>
+
+    <h2>Os quatro tipos de emenda</h2>
+    <ul class="m-lista">
+      <li><strong>Individual.</strong> De um deputado ou senador. Tem valor-teto
+        por parlamentar e execução obrigatória.</li>
+      <li><strong>Bancada.</strong> Da bancada estadual no Congresso, para
+        prioridades do estado.</li>
+      <li><strong>Comissão.</strong> De uma comissão permanente da Câmara ou do
+        Senado — identificada pela comissão, sem autor individual.</li>
+      <li><strong>Relator.</strong> Do relator-geral do Orçamento. Foi o
+        instrumento do chamado "orçamento secreto" e teve execução barrada pelo
+        STF em 2022.</li>
+    </ul>
+
+    <h2>De onde vêm os dados</h2>
+    <p>
+      A base é o <strong>Portal da Transparência</strong> do Governo Federal.
+      Baixamos o arquivo de despesas <em>dia a dia</em>, no nível do
+      <strong>empenho</strong> — o compromisso de pagamento que carrega o número
+      da emenda e o seu autor. É o nível mais fino disponível: cada linha é um
+      empenho, com órgão, ação orçamentária, favorecido e valor.
+    </p>
+
+    <h2>As etapas até as visualizações</h2>
+    <ol class="m-etapas">
+      <li>
+        <strong>Coleta.</strong> Reunimos todos os empenhos de emenda de 2015 a
+        2026, de todos os tipos, direto do Portal — sem depender de bases
+        agregadas que subcontam as emendas de relator.
+      </li>
+      <li>
+        <strong>Limpeza do texto.</strong> A fonte vem em CAIXA ALTA, sem acento
+        e com abreviações ("PREFEITURA MUNIC ... SAUDE"). Restauramos acentos,
+        caixa e abreviações <em>sem inventar</em>: palavra que a fonte cortou
+        pela metade fica como está — nunca completamos por conta própria.
+      </li>
+      <li>
+        <strong>Quem recebeu.</strong> Muitos favorecidos são genéricos ("Fundo
+        Municipal de Saúde"). Cruzamos o CNPJ com a base do TransfereGov para
+        dizer <em>de qual cidade</em> é cada fundo ou órgão.
+      </li>
+      <li>
+        <strong>Portais locais.</strong> Quando o dinheiro vai a um ente
+        municipal ou estadual, apontamos o portal de transparência da própria
+        prefeitura ou estado (dados da avaliação PNTP/CGU), onde o gasto é
+        detalhado e a prestação de contas acontece.
+      </li>
+      <li>
+        <strong>Quem executou na ponta.</strong> Seguindo a trilha
+        empenho → convênio → licitação → contrato (TransfereGov/SICONV),
+        mostramos as empresas contratadas nos convênios que a emenda ajudou a
+        financiar.
+      </li>
+      <li>
+        <strong>O que o dinheiro paga.</strong> Cada ação orçamentária ganha a
+        descrição oficial do Cadastro de Ações do SIOP, para explicar em
+        linguagem clara o que aquele programa faz.
+      </li>
+      <li>
+        <strong>Favorecido pessoa física.</strong> Às vezes o empenho é
+        registrado no CPF de um responsável (coordenador de projeto, bolsista).
+        Sinalizamos que é um empenho nominal e mostramos, do próprio empenho, o
+        que ele pagou — não é uma pessoa embolsando o valor.
+      </li>
+    </ol>
+
+    <h2>Como ler os números</h2>
+    <ul class="m-lista">
+      <li>
+        <strong>Bruto e líquido.</strong> O número em destaque é sempre o
+        <em>bruto</em> — o que foi empenhado. Logo abaixo vem o líquido, já
+        descontados cancelamentos e anulações. No período: <span id="m-bruto">—</span>
+        empenhados, <span id="m-cancelado">—</span> cancelados,
+        <span id="m-liquido">—</span> líquidos.
+      </li>
+      <li>
+        <strong>Os totais por parlamentar são um teto.</strong> Alguns
+        cancelamentos não trazem o autor original na fonte, então o valor por
+        pessoa deve ser lido como o máximo atribuível a ela.
+      </li>
+      <li>
+        <strong>Ano corrente.</strong> 2026 está em andamento; os números do ano
+        seguem sendo atualizados na fonte.
+      </li>
+    </ul>
+
+    <h2 id="rankings">Os rankings prontos</h2>
+    <ul class="m-lista">
+      <li><strong>Cidades mais beneficiadas.</strong> Soma o dinheiro transferido ao
+        próprio município: à prefeitura e aos fundos municipais (saúde, assistência
+        social, educação etc.), nas modalidades "transferências a municípios",
+        inclusive fundo a fundo. A cidade é identificada pelo CNPJ de quem recebeu
+        (bases do TransfereGov e da Receita Federal). Empresas e entidades apenas
+        sediadas na cidade ficam de fora — senão capitais e Brasília inflariam com
+        sedes de empresas e órgãos. O valor por habitante usa a população do Censo
+        2022 (IBGE, publicada pelo TCU). Cidades pequenas tendem a liderar esse
+        recorte; o filtro de porte permite comparar cidades parecidas.</li>
+      <li><strong>Empresas favoritas.</strong> Favorecidos com CNPJ e forma
+        societária na razão social (Ltda., S.A., Eireli, ME, EPP). Ficam de fora os
+        bancos que só operam repasses (Caixa, Banco do Brasil), associações,
+        institutos, fundações e órgãos públicos. O número de parlamentares conta os
+        autores de emendas individuais que destinaram dinheiro à empresa.</li>
+      <li><strong>Linha do tempo.</strong> Valor empenhado por ano de emissão do
+        empenho, separado por tipo de emenda ou por área (função orçamentária).
+        "Emendas Pix" são as transferências especiais, que caem direto no caixa
+        de estados e municípios, sem destinação definida.</li>
+      <li><strong>Correção pela inflação.</strong> Quando ativada, cada empenho é
+        corrigido pelo IPCA (IBGE, série 433 do Banco Central) acumulado desde o mês
+        em que foi emitido até o último mês publicado. Os valores ficam todos a
+        preços desse mês, o que permite comparar anos diferentes.</li>
+      <li><strong>Empenhos sem autor.</strong> Empenhos positivos sem autor
+        identificado na fonte ficam de fora, como nos perfis — parte deles nem é
+        emenda de fato (por exemplo, gastos de manutenção da Receita Federal). Já
+        os cancelamentos sem autor entram no saldo de cidades e empresas: o Portal
+        apaga o autor ao anular, mas eles anulam emendas que de fato foram para
+        aquele destino.</li>
+    </ul>
+
+    <h2>Ressalvas</h2>
+    <p>
+      Reproduzimos o que está na fonte oficial. Onde a fonte tem lacuna ou
+      inconsistência — empenhos sem autor identificado, favorecidos com nome
+      truncado, rótulos genéricos — dizemos isso na própria tela, em vez de
+      esconder. A ferramenta serve para <em>orientar a apuração</em>: todo
+      recorte pode ser baixado em CSV para conferência.
+    </p>
+
+    <p class="m-fonte">
+      Fonte: <span id="m-fontetxt">Portal da Transparência</span>.
+      Atualizado em <strong id="m-data">—</strong>.
+    </p>
+    <p class="contato">Dúvidas e reclamações: <a href="mailto:natalia.portinari@gmail.com">natalia.portinari@gmail.com</a></p>
+  </div>
+</main>
+
+<script>
+// alternador de tema (mesma lógica do app.js, mas esta página não o carrega)
+(function () {
+  const b = document.getElementById('tema-toggle');
+  if (!b) return;
+  const SOL = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>';
+  const LUA = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 13.5A8.2 8.2 0 1 1 10.5 3.5a6.4 6.4 0 0 0 10 10z"/></svg>';
+  const efetivo = () => document.documentElement.getAttribute('data-theme')
+    || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  const icone = () => { const e = efetivo() === 'dark';
+    b.innerHTML = e ? SOL : LUA;
+    b.title = e ? 'Mudar para o tema claro' : 'Mudar para o tema escuro'; };
+  b.addEventListener('click', () => {
+    const novo = efetivo() === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', novo);
+    try { localStorage.setItem('tema', novo); } catch (e) {}
+    icone();
+  });
+  icone();
+})();
+
+(async () => {
+  const fmtBRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+  try {
+    // versiona o fetch pelo mesmo ?v= do CSS, para não pegar dado do cache
+    const ver = (document.querySelector('link[rel=stylesheet]').href.match(/[?&]v=([^&]+)/) || [])[1] || '';
+    const d = await (await fetch('data/index.json?v=' + ver)).json();
+    const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+    set('m-total', fmtBRL.format(d.total_bruto_geral ?? d.total_geral));
+    set('m-bruto', fmtBRL.format(d.total_bruto_geral));
+    set('m-cancelado', fmtBRL.format(d.total_cancelado_geral));
+    set('m-liquido', fmtBRL.format(d.total_geral));
+    const anos = d.metodologia?.anos_cobertos || [];
+    if (anos.length) set('m-periodo', `${anos[0]} e ${anos[anos.length - 1]}`);
+    if (d.fonte) set('m-fontetxt', d.fonte);
+    // ISO (2026-08-02) -> dd/mm/yyyy
+    if (d.atualizado_em) {
+      const [a, m, dia] = d.atualizado_em.split('-');
+      set('m-data', `${dia}/${m}/${a}`);
+    }
+  } catch (e) { console.error(e); }
+})();
+</script>
+
+</body>
+</html>

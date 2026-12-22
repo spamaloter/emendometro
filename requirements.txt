@@ -1,0 +1,5 @@
+# Emendômetro — dependências do processamento (Python 3.10+)
+pandas>=2.0
+openpyxl>=3.1      # ler .xlsx (indicações CMO, PNTP)
+requests>=2.31     # APIs da Câmara/Senado e download de despesas
+Pillow>=10.0       # redimensionar as fotos dos parlamentares

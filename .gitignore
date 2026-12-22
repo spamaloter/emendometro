@@ -1,0 +1,32 @@
+# --- Dados gerados pelo pipeline (recriáveis; grandes demais para o git) ---
+site/data/
+
+# --- Cache de APIs (recriável) ---
+cache/
+
+# --- Bases-fonte (públicas, grandes; ver README) ---
+*.csv
+*.csv.gz
+*.zip
+*.xlsx
+*.xls
+dados_brutos/
+_dados_brutos/
+
+# --- Checkpoints do downloader ---
+ferramentas/checkpoints_*/
+
+# --- Estado local / deploy ---
+.ultima_atualizacao.json
+.wrangler/
+.venv/
+_perfis_unificados_backup/
+README_*_antigo.md
+
+# --- Lixo ---
+__pycache__/
+*.pyc
+*.log
+_*.txt
+*.bak*
+parlamentares_nao_encontrados.txt

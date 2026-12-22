@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emendômetro — para onde vai o dinheiro das emendas parlamentares</title>
+<meta name="description" content="Consulte o destino das emendas parlamentares por deputado, senador, bancada ou comissão. Dados do Portal da Transparência, 2015–2026.">
+<link rel="canonical" href="https://emendometro.pages.dev/">
+<meta name="google-site-verification" content="Tg89yEuHtwSgXfLMxIm0oB8Owkxgzn-sEtdyv_9ulvg">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Emendômetro — para onde vai o dinheiro das emendas parlamentares">
+<meta property="og:description" content="Consulte o destino das emendas parlamentares por deputado, senador, bancada ou comissão, e veja rankings de cidades e empresas. Dados do Portal da Transparência.">
+<meta property="og:url" content="https://emendometro.pages.dev/">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary">
+<!-- ?v= sobe a cada publicação: sem isso, quem já visitou continua vendo
+     a versão antiga em cache (o navegador não revalida por conta própria) -->
+<link rel="stylesheet" href="css/style.css?v=34">
+<!-- aplica o tema salvo antes de pintar, para não piscar -->
+<script>try{var t=localStorage.getItem('tema');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+</head>
+<body>
+
+<header class="topo">
+  <div class="wrap">
+    <button type="button" id="tema-toggle" class="tema-toggle" aria-label="Alternar tema claro/escuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 13.5A8.2 8.2 0 1 1 10.5 3.5a6.4 6.4 0 0 0 10 10z"/></svg></button>
+    <h1><a href="#" id="ir-home" class="titulo-home">Emendômetro</a></h1>
+    <p class="subtitulo">
+      Descubra onde foi parar o dinheiro das emendas parlamentares.
+    </p>
+    <dl class="resumo-geral">
+      <div><dt>Total empenhado</dt><dd id="stat-total">—</dd></div>
+      <div><dt>Autores de emenda</dt><dd id="stat-autores">—</dd></div>
+      <div><dt>Período</dt><dd id="stat-periodo">—</dd></div>
+    </dl>
+  </div>
+</header>
+
+<nav class="voltar-barra" id="voltar-barra" hidden>
+  <div class="wrap">
+    <a href="#" class="voltar" id="voltar">
+      <span aria-hidden="true">←</span> Voltar à busca
+    </a>
+  </div>
+</nav>
+
+<section class="seletor" aria-labelledby="tit-seletor">
+  <div class="wrap">
+    <h2 id="tit-seletor">O que você quer descobrir?</h2>
+
+    <div class="entradas" id="entradas">
+      <button type="button" class="entrada" data-entrada="parlamentar">
+        <span class="entrada-titulo">Encontre um parlamentar</span>
+        <span class="entrada-desc">Para onde foi o dinheiro das emendas de um deputado ou senador.</span>
+      </button>
+      <button type="button" class="entrada" data-entrada="favorecido">
+        <span class="entrada-titulo">Busque por favorecido</span>
+        <span class="entrada-desc">Empresas, prefeituras, fundos e órgãos que receberam emendas.</span>
+      </button>
+      <button type="button" class="entrada" data-entrada="avancada">
+        <span class="entrada-titulo">Faça uma busca avançada</span>
+        <span class="entrada-desc">Filtre por tipo de emenda, legislatura, estado e cargo.</span>
+      </button>
+    </div>
+
+    <button type="button" class="voltar-entradas" id="voltar-entradas" hidden>
+      <span aria-hidden="true">←</span> Trocar tipo de busca
+    </button>
+
+    <div class="busca-rapida painel-entrada" id="painel-parlamentar" hidden>
+      <label for="busca">Nome do parlamentar</label>
+      <input type="search" id="busca" placeholder="Ex.: Jorginho Mello" autocomplete="off"
+             role="combobox" aria-expanded="false" aria-controls="busca-resultados">
+      <ul id="busca-resultados" class="busca-resultados" role="listbox" hidden></ul>
+    </div>
+
+    <div class="busca-rapida painel-entrada" id="painel-empresa" hidden>
+      <label for="busca-empresa">Nome do favorecido ou CNPJ</label>
+      <input type="search" id="busca-empresa" placeholder="Ex.: XCMG, fundo municipal, 00.000.000/0001-00"
+             autocomplete="off" role="combobox" aria-expanded="false"
+             aria-controls="busca-empresa-resultados" aria-describedby="busca-empresa-ajuda">
+      <p id="busca-empresa-ajuda" class="ajuda">
+        Empresas, fundos, prefeituras e órgãos que receberam emendas.
+      </p>
+      <ul id="busca-empresa-resultados" class="busca-resultados" role="listbox" hidden></ul>
+    </div>
+
+    <div class="painel-entrada" id="painel-avancada" hidden>
+      <fieldset class="tipos">
+        <legend>1. Tipo de emenda</legend>
+        <div class="tipos-grade" id="f-tipo" role="radiogroup" aria-label="Tipo de emenda">
+          <button type="button" class="tipo" role="radio" aria-checked="false" data-tipo="parlamentar">
+            <span class="tipo-nome">Individual</span>
+            <span class="tipo-desc">De um deputado ou senador</span>
+            <span class="tipo-num" data-num="parlamentar"></span>
+          </button>
+          <button type="button" class="tipo" role="radio" aria-checked="false" data-tipo="bancada">
+            <span class="tipo-nome">Bancada</span>
+            <span class="tipo-desc">Da bancada estadual no Congresso</span>
+            <span class="tipo-num" data-num="bancada"></span>
+          </button>
+          <button type="button" class="tipo" role="radio" aria-checked="false" data-tipo="comissao">
+            <span class="tipo-nome">Comissão</span>
+            <span class="tipo-desc">De uma comissão permanente</span>
+            <span class="tipo-num" data-num="comissao"></span>
+          </button>
+          <button type="button" class="tipo" role="radio" aria-checked="false" data-tipo="relator">
+            <span class="tipo-nome">Relator</span>
+            <span class="tipo-desc">Do relator-geral do Orçamento (extintas em 2022)</span>
+            <span class="tipo-num" data-num="relator"></span>
+          </button>
+        </div>
+      </fieldset>
+
+      <div class="filtros" id="filtros" role="group" aria-label="Refinar a busca" hidden>
+        <div class="filtro" id="grupo-legislatura" hidden>
+          <label for="f-legislatura">2. Legislatura</label>
+          <select id="f-legislatura"><option value="">Todas</option></select>
+        </div>
+        <div class="filtro" id="grupo-uf" hidden>
+          <label for="f-uf">3. Estado</label>
+          <select id="f-uf"><option value="">Todos</option></select>
+        </div>
+        <div class="filtro" id="grupo-cargo" hidden>
+          <label for="f-cargo">4. Cargo</label>
+          <select id="f-cargo"><option value="">Todos</option></select>
+        </div>
+        <div class="filtro filtro-final" id="grupo-autor" hidden>
+          <label for="f-parlamentar">
+            <span id="rotulo-autor">Parlamentar</span>
+            <span id="contador" class="contador"></span>
+          </label>
+          <select id="f-parlamentar"><option value="">Selecione…</option></select>
+        </div>
+        <button type="button" id="limpar" class="botao-limpar">Limpar filtros</button>
+      </div>
+    </div>
+
+    <div class="dados-prontos" id="dados-prontos">
+      <h2 id="tit-dados">Confira dados sobre emendas</h2>
+      <div class="entradas">
+        <a class="entrada" href="#/dados/cidades">
+          <span class="entrada-titulo">Cidades mais beneficiadas</span>
+          <span class="entrada-desc">Quanto cada município recebeu, em valor total ou por habitante.</span>
+        </a>
+        <a class="entrada" href="#/dados/empresas">
+          <span class="entrada-titulo">Empresas favoritas</span>
+          <span class="entrada-desc">As empresas que mais receberam emendas e de quantos parlamentares.</span>
+        </a>
+        <a class="entrada" href="#/dados/linha-do-tempo">
+          <span class="entrada-titulo">Linha do tempo</span>
+          <span class="entrada-desc">Como as emendas cresceram ano a ano, com e sem inflação.</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main id="rankings" class="perfil rankings" hidden aria-live="polite">
+  <div class="wrap">
+    <nav class="rk-abas" aria-label="Rankings">
+      <a href="#/dados/cidades" data-rk="cidades">Cidades</a>
+      <a href="#/dados/empresas" data-rk="empresas">Empresas</a>
+      <a href="#/dados/linha-do-tempo" data-rk="linha-do-tempo">Linha do tempo</a>
+    </nav>
+    <h2 id="rk-titulo">—</h2>
+    <p id="rk-desc" class="rk-desc"></p>
+    <div id="rk-filtros" class="rk-filtros" role="group" aria-label="Filtros do ranking"></div>
+    <section class="bloco">
+      <div id="rk-conteudo"></div>
+    </section>
+    <p id="rk-nota" class="rk-nota"></p>
+  </div>
+</main>
+
+<main id="perfil-empresa" class="perfil" hidden aria-live="polite">
+  <div class="wrap">
+    <div class="ficha">
+      <div class="ficha-texto">
+        <h2 id="e-nome">—</h2>
+        <p id="e-cnpj" class="ficha-cargo"></p>
+        <p class="ficha-links">
+          <a id="e-portal" class="link-externo" href="#" target="_blank" rel="noopener noreferrer">
+            Consultar no Portal da Transparência
+            <span class="ext" aria-hidden="true">↗</span>
+          </a>
+        </p>
+      </div>
+    </div>
+
+    <div class="destaque">
+      <p class="destaque-rotulo">Recebido em emendas parlamentares</p>
+      <p class="destaque-valor" id="e-total">—</p>
+      <p class="destaque-nota" id="e-nota"></p>
+      <p id="e-contratada" class="destaque-ressalva" hidden></p>
+    </div>
+
+    <aside id="e-portal-local" class="portal-local" hidden>
+      <p id="e-portal-nota" class="portal-nota"></p>
+      <a id="e-portal-link" class="botao-portal" href="#" target="_blank" rel="noopener noreferrer">
+        <span id="e-portal-rotulo">Abrir portal de transparência</span>
+        <span class="ext" aria-hidden="true">↗</span>
+      </a>
+    </aside>
+
+    <section class="bloco">
+      <h3>De quais parlamentares recebeu</h3>
+      <p class="bloco-desc">
+        Cada emenda tem um autor; aqui estão os que destinaram dinheiro a este
+        favorecido, do maior para o menor. Clique para abrir o perfil.
+      </p>
+      <div class="grafico" data-chart="e-autores"></div>
+    </section>
+
+    <section class="bloco" id="e-bloco-orgao">
+      <h3>Por qual ministério</h3>
+      <div class="grafico" data-chart="e-orgao"></div>
+    </section>
+
+    <section class="bloco" id="e-bloco-ano">
+      <h3>Quando</h3>
+      <div class="grafico" data-chart="e-ano"></div>
+    </section>
+
+    <section class="bloco bloco-download" id="e-bloco-brutos">
+      <h3>Baixar os dados originais</h3>
+      <p class="bloco-desc">
+        Os empenhos de emenda que tiveram este favorecido como destinatário, com
+        todas as colunas como vieram do Portal da Transparência — para conferir
+        os números desta página ou seguir a apuração por conta própria.
+      </p>
+      <button type="button" id="e-link-brutos" class="botao-download">
+        <span id="e-brutos-rotulo">Baixar CSV</span>
+        <span id="e-brutos-meta" class="botao-meta"></span>
+      </button>
+    </section>
+  </div>
+</main>
+
+<main id="perfil" class="perfil" hidden aria-live="polite">
+  <div class="wrap">
+
+    <div class="ficha">
+      <img id="p-foto" class="ficha-foto" alt="" width="96" height="128">
+      <div class="ficha-texto">
+        <h2 id="p-nome">—</h2>
+        <p id="p-cargo" class="ficha-cargo">—</p>
+        <ul id="p-legislaturas" class="ficha-mandatos"></ul>
+      </div>
+    </div>
+
+    <div class="destaque">
+      <p class="destaque-rotulo">Total empenhado em emendas deste autor</p>
+      <p class="destaque-valor" id="p-total">—</p>
+      <p class="destaque-nota" id="p-nota-total"></p>
+      <p id="p-ressalva" class="destaque-ressalva" hidden></p>
+    </div>
+
+    <div id="perfil-filtros" class="perfil-filtros" hidden></div>
+
+    <p class="dica-filtro">Dica: clique em qualquer barra dos gráficos (ano, área, favorecido…) para filtrar esta página.</p>
+
+    <dl class="tiles">
+      <div class="tile tile-largo">
+        <dt>Quem mais recebeu</dt>
+        <dd id="p-maior-destino">—</dd>
+      </div>
+      <div class="tile"><dt>Área mais atendida</dt><dd id="p-area">—</dd></div>
+    </dl>
+
+    <section class="bloco bloco-apadrinhamento" id="bloco-apadrinhamento" hidden>
+      <h3>Emendas do orçamento secreto</h3>
+      <p class="bloco-desc">
+        Além das próprias emendas individuais, este parlamentar indicou
+        informalmente emendas de <strong>relator</strong> (RP9, o "orçamento
+        secreto") e de <strong>comissão</strong> (RP8), comparadas em valor com
+        as próprias. Fonte: ADPF 854 (STF) e CMO.
+      </p>
+      <div class="apad-comparacao" id="apad-comparacao"></div>
+      <p class="apad-detalhe" id="apad-detalhe"></p>
+      <h4 class="apad-sub">Principais destinos (estimativa)</h4>
+      <div class="grafico" data-chart="apad-favorecidos"></div>
+    </section>
+
+    <section class="bloco" id="bloco-favorecidos">
+      <h3>Quem recebeu o dinheiro</h3>
+      <p class="bloco-desc">
+        Órgãos, prefeituras, fundos e entidades que receberam os empenhos.
+        Os 25 maiores.
+      </p>
+      <div class="grafico" data-chart="favorecidos"></div>
+    </section>
+
+    <section class="bloco bloco-download" id="bloco-brutos" hidden>
+      <h3>Baixar os dados originais</h3>
+      <p class="bloco-desc">
+        O recorte da base do Portal da Transparência com os empenhos deste
+        autor, com todas as colunas como vieram da fonte — para conferir os
+        números desta página ou seguir a apuração por conta própria.
+      </p>
+      <a id="link-brutos" class="botao-download" href="#" download>
+        Baixar CSV <span id="brutos-meta" class="botao-meta"></span>
+      </a>
+    </section>
+
+    <section class="bloco" id="bloco-executores" hidden>
+      <h3>Quem executou na ponta</h3>
+      <p class="bloco-desc" id="executores-desc"></p>
+      <ol class="executores" id="lista-executores"></ol>
+      <p class="sem-dados" id="executores-nota"></p>
+    </section>
+
+    <section class="bloco" id="bloco-funcao">
+      <h3>Em que área</h3>
+      <p class="bloco-desc">Função orçamentária do gasto.</p>
+      <div class="grafico" data-chart="funcao"></div>
+    </section>
+
+    <section class="bloco" id="bloco-uf">
+      <h3>Para qual estado</h3>
+      <p class="bloco-desc">
+        Estado de destino, segundo o localizador do orçamento. Empenhos de alcance
+        nacional não têm estado definido e ficam fora deste gráfico.
+      </p>
+      <div class="grafico" data-chart="uf"></div>
+    </section>
+
+    <section class="bloco" id="bloco-ano">
+      <h3>Quando</h3>
+      <p class="bloco-desc">Ano de emissão do empenho.</p>
+      <div class="grafico" data-chart="ano"></div>
+    </section>
+
+    <section class="bloco" id="bloco-orgao">
+      <h3>Por qual ministério</h3>
+      <div class="grafico" data-chart="orgao"></div>
+    </section>
+
+    <section class="bloco" id="bloco-acao">
+      <h3>Em que programa</h3>
+      <p class="bloco-desc">
+        Ação orçamentária — o que o dinheiro paga, na prática. Onde há descrição,
+        ela vem do
+        <a class="link-externo" href="https://www1.siop.planejamento.gov.br/siopdoc/doku.php/acesso_publico:cadastro_acoes"
+           target="_blank" rel="noopener noreferrer">Cadastro de Ações do SIOP<span class="ext" aria-hidden="true">↗</span></a>.
+      </p>
+      <div class="grafico" data-chart="acao"></div>
+    </section>
+
+  </div>
+</main>
+
+<section class="vazio" id="estado-vazio" hidden></section>
+
+<footer class="rodape">
+  <div class="wrap">
+    <p class="rodape-link">
+      <a href="metodologia.html">Veja a metodologia e detalhes sobre as fontes.</a>
+    </p>
+    <p class="fonte" id="fonte">—</p>
+    <p class="contato">Dúvidas e reclamações: <a href="mailto:natalia.portinari@gmail.com">natalia.portinari@gmail.com</a></p>
+  </div>
+</footer>
+
+<script src="js/app.js?v=34"></script>
+<script src="js/rankings.js?v=34"></script>
+</body>
+</html>
