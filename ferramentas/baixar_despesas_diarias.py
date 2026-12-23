@@ -63,6 +63,22 @@ def feitos_set():
     return set()
 
 
+def dedup_por_id(df):
+    """Uma linha por 'Id Empenho', a de data de emissão mais recente.
+    Quando um empenho é alterado, o Portal o republica no arquivo de um dia
+    posterior (com o valor atualizado) e às vezes mantém a cópia antiga; sem
+    isto o empenho conta duas vezes (achado de 23/12/2026: R$ 1,38 bi a mais na
+    base montada por janelas incrementais). Linhas sem Id ficam todas."""
+    if "Id Empenho" not in df.columns:
+        return df, 0
+    dt = pd.to_datetime(df["Data Emissão"], dayfirst=True, errors="coerce")
+    tmp = df.assign(_dt=dt.values, _pos=range(len(df)))
+    tmp = tmp.sort_values(["_dt", "_pos"], kind="stable", na_position="first")
+    fica = tmp[tmp["Id Empenho"].isna() | ~tmp.duplicated("Id Empenho", keep="last")]
+    fica = fica.sort_values("_pos").drop(columns=["_dt", "_pos"])
+    return fica, len(df) - len(fica)
+
+
 def main():
     feitos = feitos_set()
     log(f"início: {len(feitos)} dias já feitos | de {DIA_INI} a {DIA_FIM}")
@@ -182,6 +198,11 @@ def main():
         if novas_cols:
             log(f"aviso: colunas novas no Portal (mantidas): {novas_cols}")
         mesclada = pd.concat([manter, df], ignore_index=True, sort=False)
+        # empenho republicado na janela nova com data posterior substitui a
+        # cópia antiga que ficou fora da janela
+        mesclada, n_dup = dedup_por_id(mesclada)
+        if n_dup:
+            log(f"{n_dup:,} cópias antigas de empenhos republicados removidas (mesmo Id Empenho)")
         if len(mesclada) < max(MIN_LINHAS_OK, len(base) * 0.98):
             log(f"ABORTANDO: base mesclada ({len(mesclada):,}) ficaria menor que a "
                 f"atual ({len(base):,}). Base NÃO alterada.")
@@ -194,6 +215,9 @@ def main():
             f"linhas -> {SAIDA}")
         return
 
+    df, n_dup = dedup_por_id(df)
+    if n_dup:
+        log(f"{n_dup:,} cópias antigas de empenhos republicados removidas (mesmo Id Empenho)")
     if len(df) < MIN_LINHAS_OK:
         parcial = SAIDA + ".PARCIAL"
         df.to_csv(parcial, index=False)

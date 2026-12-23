@@ -211,3 +211,21 @@ python gerar_rankings.py
 # (rode o script do Passo 6 para subir o ?v=)
 npx wrangler pages deploy site --project-name emendometro --branch main --commit-dirty=true
 ```
+
+## Depois de um rebuild completo (desde 2015)
+
+O rebuild (`_ferramentas\rebuild_completo.ps1`) baixa de novo todos os arquivos
+diários e **substitui** a base. Antes de publicar:
+
+1. **Compare com a base anterior** (guarde uma cópia antes de começar). Diferença
+   grande por ano é sinal de problema.
+2. **Empenhos que o Portal perdeu.** Alguns empenhos continuam no Portal, mas sem
+   data de emissão ("sem informação"), e por isso saem de todos os arquivos
+   diários (em dez/2026: 1.336 com autor, R$ 55 mi; ex. 135098000012022NE000031).
+   Eles precisam voltar da base anterior, com a coluna `Nota Emendômetro`. O
+   script de dez/2026 faz isso: `_ferramentas\corrigir_base_2026-12-23.py`
+   (ajuste o nome do arquivo de backup no topo).
+3. **Uma linha por empenho.** O Portal republica o empenho alterado no arquivo de
+   um dia posterior, com o mesmo `Id Empenho` e o valor atualizado. O downloader
+   fica só com a cópia mais recente (`dedup_por_id`), no rebuild e no
+   incremental. Sem isso, em dez/2026 a base contava R$ 1,38 bi em dobro.

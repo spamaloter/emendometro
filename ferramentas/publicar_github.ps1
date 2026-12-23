@@ -13,7 +13,7 @@ $arquivos = 'README.md','LICENSE','.gitignore','MANUAL.md','PROTOCOLO_ATUALIZACA
   'requirements.txt','processar_dados.py','limpeza.py','extrair_municipios_receita.py',
   'gerar_brutos_favorecido.py','gerar_rankings.py','baixar_transferegov.py',
   'atualizar.ps1','Atualizar-Emendometro.bat','Publicar-Emendometro.bat'
-$ferramentas = 'baixar_despesas_diarias.py','rebuild_completo.ps1','publicar_github.ps1'
+$ferramentas = 'baixar_despesas_diarias.py','rebuild_completo.ps1','publicar_github.ps1','corrigir_base_2026-12-23.py'
 
 New-Item -ItemType Directory -Force (Join-Path $dst 'ferramentas') | Out-Null
 foreach ($a in $arquivos) { Copy-Item (Join-Path $src $a) (Join-Path $dst $a) -Force }
