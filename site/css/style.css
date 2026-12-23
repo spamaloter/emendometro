@@ -1181,3 +1181,25 @@ a.rk-nome:hover { color: var(--marca); text-decoration: underline; }
 }
 .tema-toggle:hover { color: var(--marca); border-color: var(--marca); }
 .tema-toggle svg { display: block; }
+
+/* página do favorecido aberta a partir de um perfil: recorte do parlamentar */
+.origem-perfil {
+  margin-bottom: 16px;
+  padding: 14px 18px;
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--marca);
+  border-radius: var(--raio);
+}
+.origem-perfil[hidden] { display: none; }
+.origem-texto {
+  margin: 0 0 10px;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--text-primary);
+  max-width: 72ch;
+}
+.origem-texto strong { font-variant-numeric: tabular-nums; }
+.origem-links { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 0.875rem; }
+.origem-links a { color: var(--marca); font-weight: 600; text-decoration: none; }
+.origem-links a:hover { text-decoration: underline; }

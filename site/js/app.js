@@ -441,10 +441,14 @@ function ligarEventos() {
   window.addEventListener('hashchange', () => {
     const h = location.hash.replace(/^#\/?/, '');
     if (h.startsWith('empresa/') || h.startsWith('dados/')) {
+      // a própria selecionarEmpresa já mudou o hash: não recarrega a página
+      // (recarregar perdia o quadro do parlamentar de origem)
+      if (h === `empresa/${estado.empresaAtual}` && !$('#perfil-empresa').hidden) return;
       aplicarHash();
     } else if (!h) {
       voltarParaHome();
-    } else if (h && h !== estado.selecionado) {
+    } else if (h && (h !== estado.selecionado || $('#perfil').hidden)) {
+      // mesmo perfil, mas escondido: é o "voltar" vindo de um favorecido
       selecionar(h);
     }
   });
@@ -692,11 +696,15 @@ function pintarGraficosPerfil() {
   barras('favorecidos', (v.top_favorecidos || []).map((f) => ({
     nome: f.nome, valor: f.valor, nota: f.detalhe, cnpj: f.cnpj,
     extra: `${fmtNum.format(f.empenhos)} empenho(s)`,
-    _f: { dim: 'favorecido', v: f.cnpj || f.nome, rot: f.nome, cnpj: f.cnpj || null }
+    // sem CNPJ não há página própria: aí o clique filtra o perfil
+    _f: drill ? { dim: 'favorecido', v: f.cnpj || f.nome, rot: f.nome, cnpj: f.cnpj || null } : null
   })), {
-    aoClicar: drill
-      ? (item) => alternarFiltroPerfil('favorecido', item._f)
-      : (item) => { if (item.cnpj) selecionarEmpresa(item.cnpj); }
+    // com CNPJ, o clique abre a página do favorecido — igual ao bloco do
+    // orçamento secreto —, com o recorte deste parlamentar no topo
+    aoClicar: (item) => {
+      if (item.cnpj) abrirFavorecidoDoPerfil(item.cnpj);
+      else if (drill && item._f) alternarFiltroPerfil('favorecido', item._f);
+    }
   });
 
   barras('funcao', (v.por_funcao || []).map((f) => ({
@@ -766,7 +774,7 @@ function pintarBreadcrumbPerfil() {
   const limpar = $('#pf-limpar');
   if (limpar) limpar.addEventListener('click', () => { estado.filtros = {}; pintarGraficosPerfil(); });
   const ir = cont.querySelector('.pf-ir-favorecido');
-  if (ir) ir.addEventListener('click', (e) => { e.preventDefault(); selecionarEmpresa(ir.dataset.cnpj); });
+  if (ir) ir.addEventListener('click', (e) => { e.preventDefault(); abrirFavorecidoDoPerfil(ir.dataset.cnpj); });
 }
 
 /**
@@ -977,7 +985,7 @@ function mostrarResultadosEmpresa(itens) {
   ul.hidden = false;
 }
 
-async function selecionarEmpresa(cnpj) {
+async function selecionarEmpresa(cnpj, { origem = null } = {}) {
   // os detalhes vêm em fatias por prefixo de CNPJ (os 3 primeiros dígitos);
   // baixa só a fatia e pega o favorecido dela.
   let d;
@@ -992,6 +1000,7 @@ async function selecionarEmpresa(cnpj) {
   // alinha a entrada só depois de os dados chegarem, para o seletor não piscar
   if (estado.entrada !== 'favorecido') estado.entrada = 'favorecido';
 
+  estado.empresaAtual = cnpj;
   location.hash = `#/empresa/${cnpj}`;
   $('#busca-empresa-resultados').hidden = true;
   $('#busca-empresa').value = '';
@@ -1006,6 +1015,7 @@ async function selecionarEmpresa(cnpj) {
     `Soma dos empenhos de emenda que tiveram este favorecido como destinatário, ` +
     `em ${fmtNum.format(d.empenhos)} ${d.empenhos === 1 ? 'empenho' : 'empenhos'}.`;
 
+  pintarOrigem(d, origem);
   pintarPortalLocal(d.portal_local);
   pintarDownloadFavorecido(d);
 
@@ -1239,7 +1249,81 @@ function pintarApadrinhamento(d) {
   barras('apad-favorecidos', (ap.top_beneficiarios || []).map((b) => ({
     nome: b.nome, valor: b.valor, cnpj: b.cnpj,
     extra: `${fmtNum.format(b.empenhos)} empenho(s)`
-  })), { aoClicar: (item) => { if (item.cnpj) selecionarEmpresa(item.cnpj); } });
+  })), { aoClicar: (item) => { if (item.cnpj) abrirFavorecidoDoPerfil(item.cnpj); } });
+}
+
+/**
+ * Abre a página do favorecido a partir do perfil de um parlamentar, levando
+ * junto quem é o parlamentar — a página mostra no topo o recorte dele.
+ */
+function abrirFavorecidoDoPerfil(cnpj) {
+  const p = estado.perfil;
+  const origem = p && estado.selecionado ? { slug: estado.selecionado, perfil: p } : null;
+  selecionarEmpresa(cnpj, { origem });
+}
+
+/** Quanto das emendas próprias do perfil foi para o CNPJ (líquido, como no perfil). */
+function _valorDoPerfilPara(p, cnpj) {
+  if (Array.isArray(p.empenhos_lista) && p.empenhos_lista.length) {
+    let valor = 0, empenhos = 0;
+    for (const e of p.empenhos_lista) if (e.fk === cnpj) { valor += e.v; empenhos += 1; }
+    return empenhos ? { valor: Math.round(valor * 100) / 100, empenhos } : null;
+  }
+  const f = (p.top_favorecidos || []).find((x) => x.cnpj === cnpj);
+  return f ? { valor: f.valor, empenhos: f.empenhos } : null;
+}
+
+/** Quadro "você veio do perfil de Fulano" na página do favorecido. */
+function pintarOrigem(emp, origem) {
+  const box = $('#e-origem');
+  if (!origem) { box.hidden = true; box.innerHTML = ''; return; }
+  const p = origem.perfil;
+  const nome = escapar(p.nome);
+
+  // emendas próprias: do perfil (mesmo número da barra clicada); se o CNPJ
+  // não estiver lá, cai no que a página do favorecido registra para o autor
+  let dele = _valorDoPerfilPara(p, emp.cnpj);
+  if (!dele) {
+    const a = (emp.autores || []).find((x) => x.slug === origem.slug);
+    if (a) dele = { valor: a.valor, empenhos: a.empenhos };
+  }
+  const sec = ((p.apadrinhamento || {}).top_beneficiarios || [])
+    .find((b) => b.cnpj === emp.cnpj);
+
+  const partes = [];
+  if (dele && dele.valor) {
+    partes.push(`Das emendas de <strong>${nome}</strong>, ` +
+      `<strong>${fmtBRL.format(dele.valor)}</strong> vieram para cá ` +
+      `(${fmtNum.format(dele.empenhos)} ${dele.empenhos === 1 ? 'empenho' : 'empenhos'}).`);
+  } else {
+    partes.push(`Nenhuma emenda própria de <strong>${nome}</strong> teve este favorecido como destinatário.`);
+  }
+  if (sec && sec.valor) {
+    partes.push(`Pelo orçamento secreto, ${dele && dele.valor ? 'mais ' : ''}` +
+      `<strong class="origem-secreto">${fmtBRL.format(sec.valor)}</strong> ` +
+      `foram indicados por ${nome} ` +
+      `(estimativa a partir da ADPF 854 e da CMO; no Portal, esses empenhos aparecem em nome do relator-geral).`);
+  }
+
+  const podeFiltrar = dele && dele.valor && Array.isArray(p.empenhos_lista) && p.empenhos_lista.length;
+  box.innerHTML =
+    `<p class="origem-texto">${partes.join(' ')}</p>` +
+    `<p class="origem-links">` +
+    `<a href="#/${origem.slug}" data-acao="voltar">← Voltar ao perfil de ${nome}</a>` +
+    (podeFiltrar ? `<a href="#/${origem.slug}" data-acao="filtrar">Filtrar o perfil por este favorecido</a>` : '') +
+    `</p>`;
+  box.hidden = false;
+
+  box.querySelectorAll('a[data-acao]').forEach((link) => {
+    link.addEventListener('click', async (ev) => {
+      ev.preventDefault();
+      await selecionar(origem.slug);
+      if (link.dataset.acao === 'filtrar') {
+        alternarFiltroPerfil('favorecido',
+          { dim: 'favorecido', v: emp.cnpj, rot: emp.nome, cnpj: emp.cnpj });
+      }
+    });
+  });
 }
 
 function tipoLegivel(tipo) {
